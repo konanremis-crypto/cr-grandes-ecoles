@@ -1,0 +1,29 @@
+rules_version = '2';
+// CR Grandes Écoles : règles de sécurité de la base.
+// Lecteur : consulte. Missionnaire : remplit et modifie. Responsable : tout, y compris les utilisateurs.
+// Rien n'est lisible sans connexion, ni avec un compte qui n'a pas de fiche active dans « membres ».
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email != null && request.auth.token.email.lower() in ['gbangbo.konan@hydragecinternational.com', 'luctresor2@gmail.com']; }
+    function fiche() { return get(/databases/$(database)/documents/membres/$(request.auth.uid)).data; }
+    function actif() { return signedIn() && exists(/databases/$(database)/documents/membres/$(request.auth.uid)) && fiche().actif == true; }
+    function lit() { return isAdmin() || (actif() && fiche().role in ['lecteur', 'missionnaire', 'responsable']); }
+    function ecrit() { return isAdmin() || (actif() && fiche().role in ['missionnaire', 'responsable']); }
+    function responsable() { return isAdmin() || (actif() && fiche().role == 'responsable'); }
+
+    match /membres/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || responsable());
+      allow create, delete: if responsable();
+      // chacun peut seulement signaler qu'il a choisi son mot de passe
+      allow update: if responsable() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange'])
+        && request.resource.data.mustChange == false);
+    }
+    match /ecoles/{id} { allow read: if lit(); allow create, update: if ecrit(); allow delete: if responsable(); }
+    match /mois/{id} { allow read: if lit(); allow create, update: if ecrit(); allow delete: if responsable(); }
+    match /rapports/{id} { allow read: if lit(); allow create, update: if ecrit(); allow delete: if responsable(); }
+    match /actions/{id} { allow read: if lit(); allow create, update: if ecrit(); allow delete: if responsable(); }
+    match /presences/{id} { allow read: if lit(); allow create, update: if ecrit(); allow delete: if responsable(); }
+  }
+}

@@ -1,0 +1,335 @@
+{
+"ecoles": {
+"iscae": {
+"nom": "ISCAE",
+"officiel": "ISCAE",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 1
+},
+"uiya": {
+"nom": "UIYA",
+"officiel": "UIYA",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 2
+},
+"esbtp": {
+"nom": "ESBTP",
+"officiel": "ESBTP",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 3
+},
+"hecad": {
+"nom": "HECAD",
+"officiel": "HEC-AD",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 4
+},
+"ihbi": {
+"nom": "IHBI",
+"officiel": "IHBI",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 5
+},
+"pigier": {
+"nom": "PIGIER",
+"officiel": "PIGIER",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 6
+},
+"esetec": {
+"nom": "ESETEC",
+"officiel": "ESETEC",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 7
+},
+"epi": {
+"nom": "EPI",
+"officiel": "EPI",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 8
+},
+"cpc-superieur": {
+"nom": "CPC Supérieur",
+"officiel": "CPC Supérieur",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 9
+},
+"2iae": {
+"nom": "2IAE",
+"officiel": "2IAE",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": true,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 10
+},
+"ista": {
+"nom": "ISTA",
+"officiel": "ISTA",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 11
+},
+"saint-jean-paul-ii": {
+"nom": "Saint Jean-Paul II",
+"officiel": "Institut Universitaire Saint Jean-Paul II",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 12
+},
+"cafop": {
+"nom": "CAFOP",
+"officiel": "CAFOP",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 13
+},
+"iipea": {
+"nom": "IIPEA",
+"officiel": "IIPEA",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 14
+},
+"upci": {
+"nom": "UPCI",
+"officiel": "UPCI",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 15
+},
+"seeka-university": {
+"nom": "Seeka University",
+"officiel": "Seeka University",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 16
+},
+"gistecom": {
+"nom": "GISTECOM",
+"officiel": "GISTECOM",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 17
+},
+"2iftp": {
+"nom": "2IFTP",
+"officiel": "2IFTP",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 18
+},
+"isis": {
+"nom": "ISIS",
+"officiel": "ISIS",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 19
+},
+"ifa": {
+"nom": "IFA",
+"officiel": "IFA",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 20
+},
+"eylim-iese": {
+"nom": "Eylim (IESE)",
+"officiel": "Institut Eylim (IESE)",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 21
+},
+"esgs": {
+"nom": "ESGS",
+"officiel": "ESGS",
+"dep": "conq",
+"quartier": "",
+"eleves": null,
+"missionnaires": [],
+"suivi": false,
+"dir": {
+"nom": "",
+"classe": "",
+"contact": ""
+},
+"ordre": 22
+}
+},
+"mois": {}
+}

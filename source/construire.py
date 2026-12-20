@@ -1,4 +1,4 @@
-# assemble la version en ligne a la racine du depot : python3 source/construire.py source/firebase-config.json "<e-mail 1>,<e-mail 2>" "<nom 1>|<nom 2>"
+# assemble la version en ligne a la racine du depot : python3 source/construire.py source/firebase-config.json "gbangbo.konan@hydragecinternational.com,luctresor2@gmail.com" "KONAN Gbangbo Rémis|N'DRI KOFFI LUC Trésor"
 import base64,json,sys,os,shutil
 R=os.path.dirname(os.path.abspath(__file__))+'/';cfg=open(sys.argv[1]).read().strip() if len(sys.argv)>1 else 'null';mails=[x.strip().lower() for x in (sys.argv[2] if len(sys.argv)>2 else '').split(',') if x.strip()];noms=(sys.argv[3] if len(sys.argv)>3 else '').split('|')
 h=open(R+'site/index.html').read();img=base64.b64encode(open(R+'site/accueil.jpg','rb').read()).decode()
