@@ -5,7 +5,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.email != null && request.auth.token.email.lower() == 'ADMIN_MAIL'; }
+    function isAdmin() { return signedIn() && request.auth.token.email != null && request.auth.token.email.lower() in [ADMIN_LIST]; }
     function fiche() { return get(/databases/$(database)/documents/membres/$(request.auth.uid)).data; }
     function actif() { return signedIn() && exists(/databases/$(database)/documents/membres/$(request.auth.uid)) && fiche().actif == true; }
     function lit() { return isAdmin() || (actif() && fiche().role in ['lecteur', 'missionnaire', 'responsable']); }

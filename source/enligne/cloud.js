@@ -4,7 +4,8 @@
   'use strict';
   const CFG = /*FIREBASE*/null/*FIN*/;
   const VERSION = '/*VERSION*/';
-  const ADMIN = { mail: '/*ADMIN_MAIL*/', nom: '/*ADMIN_NOM*/' };
+  /* responsables principaux : leur compte se crée seul à la première connexion */
+  const ADMINS = /*ADMINS*/[]/*FIN*/, admin = m => ADMINS.find(a => a.mail === m);
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
   const RC = { lecteur: 'Lecteur', missionnaire: 'Missionnaire', responsable: 'Responsable' };
   const $ = id => document.getElementById(id);
@@ -80,7 +81,7 @@
       try { ok(await auth.signInWithEmailAndPassword(m, p)); }
       catch (e) {
         /* première connexion de l'administrateur : son compte est créé à ce moment */
-        if (m === ADMIN.mail && /invalid-credential|user-not-found|invalid-login/.test(e?.code || '') && p.length >= 8) { try { ok(await auth.createUserWithEmailAndPassword(m, p)); return; } catch (x) { if (!/already-in-use/.test(x?.code || '')) e = x; } }
+        if (admin(m) && /invalid-credential|user-not-found|invalid-login/.test(e?.code || '') && p.length >= 8) { try { ok(await auth.createUserWithEmailAndPassword(m, p)); return; } catch (x) { if (!/already-in-use/.test(x?.code || '')) e = x; } }
         b.disabled = false; dire(erreur(e)); if (/network/.test(e?.code || '')) sansReseau(true);
       }
     });
@@ -129,7 +130,7 @@
     const ref = fs.doc('membres/' + u.uid), mail = String(u.email || '').toLowerCase();
     try {
       let d = await ref.get(), m = d.exists ? d.data() : null;
-      if (!m && mail === ADMIN.mail) { m = { mail, nom: ADMIN.nom, role: 'responsable', actif: true, mustChange: false, cree: Date.now() }; await ref.set(m); }
+      if (!m && admin(mail)) { m = { mail, nom: admin(mail).nom, role: 'responsable', actif: true, mustChange: false, cree: Date.now() }; await ref.set(m); }
       connu = true;
       if (!m || m.actif === false) { me = null; passe = false; await auth.signOut(); veut = true; return connexion(m ? 'Cet accès est désactivé. Contactez le responsable.' : 'Ce compte n’a pas encore d’accès. Contactez le responsable.'); }
       me = { uid: u.uid, mail, nom: m.nom || mail, role: RC[m.role] ? m.role : 'lecteur', mustChange: !!m.mustChange };

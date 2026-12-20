@@ -1,11 +1,11 @@
-# assemble la version en ligne a la racine du depot : python3 source/construire.py source/firebase-config.json <e-mail du responsable principal> "<nom du responsable>"
+# assemble la version en ligne a la racine du depot : python3 source/construire.py source/firebase-config.json "<e-mail 1>,<e-mail 2>" "<nom 1>|<nom 2>"
 import base64,json,sys,os,shutil
-R=os.path.dirname(os.path.abspath(__file__))+'/';cfg=open(sys.argv[1]).read().strip() if len(sys.argv)>1 else 'null';mail=(sys.argv[2] if len(sys.argv)>2 else '').lower();nom=sys.argv[3] if len(sys.argv)>3 else ''
+R=os.path.dirname(os.path.abspath(__file__))+'/';cfg=open(sys.argv[1]).read().strip() if len(sys.argv)>1 else 'null';mails=[x.strip().lower() for x in (sys.argv[2] if len(sys.argv)>2 else '').split(',') if x.strip()];noms=(sys.argv[3] if len(sys.argv)>3 else '').split('|')
 h=open(R+'site/index.html').read();img=base64.b64encode(open(R+'site/accueil.jpg','rb').read()).decode()
 def f(a,b):
     global h
     assert h.count(a)==1,(a,h.count(a)); h=h.replace(a,b)
-c=open(R+'enligne/cloud.js').read().replace('/*FIREBASE*/null/*FIN*/',cfg).replace('/*ADMIN_MAIL*/',mail).replace('/*ADMIN_NOM*/',nom)
+c=open(R+'enligne/cloud.js').read().replace('/*FIREBASE*/null/*FIN*/',cfg).replace('/*ADMINS*/[]/*FIN*/',json.dumps([{'mail':m,'nom':(noms[i] if i<len(noms) else '').strip()} for i,m in enumerate(mails)],ensure_ascii=False))
 js=lambda p:open(R+'site/'+p).read().replace('</script','<\\/script')
 import re
 h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h)
@@ -16,5 +16,5 @@ f('<script src="app.js"></script>','<script>'+js('app.js')+'</script>')
 P=R+'../';os.makedirs(P,exist_ok=True);import hashlib
 v=hashlib.sha256(h.encode()).hexdigest()[:12];f('/*VERSION*/',v);open(P+'index.html','w').write(h);open(P+'version.json','w').write(json.dumps({'version':v}))
 for x in('ecoles.json','manifest.json','sw.js','README.md','icone-192.png','icone-512.png'):shutil.copy(R+'enligne/'+x,P)
-open(P+'firestore.rules','w').write(open(R+'enligne/firestore.rules').read().replace('ADMIN_MAIL',mail));open(P+'.nojekyll','w').close()
+open(P+'firestore.rules','w').write(open(R+'enligne/firestore.rules').read().replace('ADMIN_LIST',', '.join("'"+m+"'" for m in mails)));open(P+'.nojekyll','w').close()
 print(len(h))
