@@ -202,7 +202,7 @@ const rowS = (e, m) => { const x = ecole(e), s = statut(e, m), n = etapes(e, m).
 const V = {
   accueil() {
     const t = (h, n, i, c, x = '', s = '') => `<a class="tile ${x}" style="--c:${c}" href="#${h}">${i}<b>${n}${s ? `<small>${s}</small>` : ''}</b></a>`;
-    return `<div class="vh"><h1>Choisissez un groupe</h1></div><div class="tiles home acc">${Object.entries(DEP).map(([k, n]) => t(k, n[0], ICO[k], `var(--${k})`)).join('')}${t('ados', ADO[0], '<svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="7"/><path d="M11 41c0-9 5-14 13-14s13 5 13 14"/><circle cx="8" cy="21" r="4"/><circle cx="40" cy="21" r="4"/><path d="M2 37c0-5 2-8 6-8M46 37c0-5-2-8-6-8"/></svg>', 'var(--ados)', '', ADO[1])}${t('global', 'CR global', '<svg viewBox="0 0 48 48"><path d="M6 42h36M11 42V26h7v16M21 42V14h7v28M31 42V20h7v22"/></svg>', 'var(--navy)', 'glob')}</div>`;
+    return `<div class="vh trio-h"><h1>Choisissez un groupe</h1></div><div class="tiles home acc trio">${Object.entries(DEP).map(([k, n]) => t(k, n[0], ICO[k], `var(--${k})`)).join('')}${t('ados', ADO[0], '<svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="7"/><path d="M11 41c0-9 5-14 13-14s13 5 13 14"/><circle cx="8" cy="21" r="4"/><circle cx="40" cy="21" r="4"/><path d="M2 37c0-5 2-8 6-8M46 37c0-5-2-8-6-8"/></svg>', 'var(--ados)', '', ADO[1])}${t('global', 'CR global', '<svg viewBox="0 0 48 48"><path d="M6 42h36M11 42V26h7v16M21 42V14h7v28M31 42V20h7v22"/></svg>', 'var(--navy)', 'glob')}</div>`;
   },
   /* un département : deux entrées, les saisies d'un côté, les bilans en chiffres de l'autre */
   dep(k) {

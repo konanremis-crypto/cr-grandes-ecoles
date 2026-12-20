@@ -1,5 +1,5 @@
 /* toujours la dernière version quand il y a Internet, la dernière connue sinon */
-const C = 'cr-grandes-ecoles-2';
+const C = 'cr-grandes-ecoles-3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

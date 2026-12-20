@@ -10,7 +10,7 @@ js=lambda p:open(R+'site/'+p).read().replace('</script','<\\/script')
 import re
 h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h)
 f('src="accueil.jpg"','src="data:image/jpeg;base64,'+img+'"')
-f('<link rel="preconnect" href="https://fonts.googleapis.com">','<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1f4d"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com">')
+f('<link rel="preconnect" href="https://fonts.googleapis.com">','<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1f4d"><link rel="icon" href="icone-192.png?v=2"><link rel="apple-touch-icon" href="icone-192.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com">')
 f('<script src="exports.js"></script>',''.join(f'<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-{x}-compat.js"></script>\n' for x in('app','auth','firestore'))+'<script>'+c+'</script>\n<script>'+js('exports.js')+'</script>')
 f('<script src="app.js"></script>','<script>'+js('app.js')+'</script>')
 P=R+'../';os.makedirs(P,exist_ok=True);import hashlib
