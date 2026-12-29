@@ -4,7 +4,8 @@ const Exports = (() => {
   const CDN = {
     docx: ['https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js'],
     pdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'],
-    xlsx: ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js']
+    xlsx: ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'],
+    vue: ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']
   };
   const loaded = {};
   const load = src => loaded[src] ||= new Promise((ok, ko) => {
@@ -108,5 +109,43 @@ const Exports = (() => {
     }
     return new Blob([await wb.xlsx.writeBuffer()]);
   }
-  return { docx, pdf, xlsx };
+  /* ---------- Aperçu à l'écran, avant de télécharger ou de partager ---------- */
+  const el = (n, c, x) => { const e = document.createElement(n); if (c) e.className = c; if (x !== undefined) e.textContent = txt(x); return e; };
+  /* PDF : les vraies pages du fichier ; seules les pages proches de l'écran sont dessinées, pour ménager les téléphones */
+  async function vuePdf(box, data) {
+    for (const s of CDN.vue) await load(s);
+    const L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = CDN.vue[0].replace('pdf.min', 'pdf.worker.min');
+    const tache = L.getDocument({ data: await data.arrayBuffer(), isEvalSupported: false }), f = await tache.promise, pages = [];
+    for (let i = 1; i <= f.numPages; i++) { const p = await f.getPage(i), v = p.getViewport({ scale: 1 }), c = el('canvas', 'apg'); c.width = c.height = 0; c.style.aspectRatio = v.width + '/' + v.height; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Page ${i} sur ${f.numPages}`); c.page = p; pages.push(c); }
+    if (!box.isConnected) return tache.destroy();
+    box.replaceChildren(...pages);
+    const oeil = new IntersectionObserver(l => {
+      if (!box.isConnected) { oeil.disconnect(); tache.destroy(); return; }
+      for (const { target: c, isIntersecting: vu } of l) {
+        if (vu && !c.dessin) { const v = c.page.getViewport({ scale: 1500 / c.page.getViewport({ scale: 1 }).width }); c.width = v.width; c.height = v.height; c.dessin = c.page.render({ canvasContext: c.getContext('2d'), viewport: v }); c.dessin.promise.catch(() => {}); }
+        else if (!vu && c.dessin) { c.dessin.cancel(); c.dessin = null; c.width = c.height = 0; }
+      }
+    }, { root: box, rootMargin: '600px' });
+    pages.forEach(c => oeil.observe(c));
+  }
+  /* Word, Excel et sauvegarde : le même contenu que le fichier, partie par partie */
+  function vueDoc(box, d, f) {
+    box.replaceChildren(...d.parties.map(p => {
+      const g = el('section', 'apg apt' + (d.paysage || p.paysage ? ' pay' : '')); if (f === 'xlsx') g.append(el('p', 'apf', 'Feuille : ' + txt(p.nom)));
+      for (const b of p.blocs) {
+        if (b.t === 'liste') { const u = el('ul'); b.x.forEach(l => u.append(el('li', '', l))); g.append(u); }
+        else if (b.t === 'table') {
+          const t = el('table', (b.gauche ? 'ga' : '') + (b.total ? ' to' : '') + (b.tete.length > 8 ? ' pe' : '')), h = el('thead'), c = el('tbody'), r = (l, n) => { const x = el('tr'); l.forEach(v => x.append(el(n, '', v))); return x; };
+          if (b.larg) { const q = el('colgroup'); b.larg.forEach(w => { const k = el('col'); k.style.width = w + '%'; q.append(k); }); t.append(q); }
+          h.append(r(b.tete, 'th')); c.append(...b.lignes.map(l => r(l, 'td'))); t.append(h, c); g.append(t);
+        } else g.append(el(b.t === 'titre' ? 'h3' : b.t === 'h' ? 'h4' : 'p', '', b.x));
+      }
+      return g;
+    }));
+  }
+  async function apercu(box, { f, data, doc }) {
+    if (f === 'pdf') try { return await vuePdf(box, data); } catch { /* lecteur PDF non chargé : on montre le contenu */ }
+    if (box.isConnected) vueDoc(box, doc, f);
+  }
+  return { docx, pdf, xlsx, apercu };
 })();

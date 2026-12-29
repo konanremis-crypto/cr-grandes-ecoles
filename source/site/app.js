@@ -612,6 +612,7 @@ const M = {
     <h3>Dirigeant principal (étudiant)</h3><div class="grp" style="margin-top:8px">${fld('dir.nom', 'Nom et prénoms', d.dir?.nom, 'wide')}${fld('dir.classe', 'Classe', d.dir?.classe)}${fld('dir.contact', 'Contact', d.dir?.contact, 'inputmode="tel"')}</div>${d.sure ? '<p class="note">L’école disparaîtra des listes. Ses anciens CR restent dans les bilans et vous pourrez la rétablir.</p>' : ''}`, btn('saveecole', 'Enregistrer l’école', '', 'pri') + (d.id && d.suivi ? btn('nesuit', 'Ne plus demander de CR') : '') + (d.id ? btn('delecole', d.sure ? 'Confirmer la suppression' : 'Supprimer l’école', '', 'dan') : '')];
   },
   export(d) { return ['Choisir le format', `<p style="margin-bottom:14px">${E({ mois: `Rapport de ${lm(S.m)} : synthèse, puis une fiche par école${d.d ? ' (' + DEP[d.d][0] + ')' : ''}.`, fiche: `Fiche de ${d.e && ecole(d.e).nom}, ${lm(S.m)}.`, pres: `Présences de ${lm(S.pd.slice(0, 7))}.`, global: 'CR global : le total de toutes les écoles, la sous-chambre de prière et le détail par école.', ados: d.id ? `CR de la réunion N° ${D.actions[d.id]?.num}.` : `Réunions avec DT : ${perA().x}. Moyennes par catégorie et détail des réunions.`, freres: d.e ? `Liste des frères de ${ecole(d.e).nom}.` : 'Les listes de toutes les écoles : une page ou une feuille par école.', base: 'Toutes les écoles, avec missionnaires, dirigeant principal et quartier.', stats: 'Les tableaux statistiques affichés. Les graphiques restent dans l’application.', bilan: 'Le bilan affiché, avec vos filtres et votre tri.' }[d.k])}</p><div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, l]) => btn('doexport', l, `data-f="${f}"`)).join('')}</div><p class="mut" id="xst" style="margin-top:12px" role="status"></p>`, '']; },
+  apercu(d) { return ['Aperçu du fichier', `<div class="aph"><b>${E(d.n)}</b><button type="button" class="btn" data-a="agrandir" aria-pressed="false">Agrandir</button></div><div class="ap" id="ap" tabindex="0" aria-label="Contenu du fichier"><p class="mut">Ouverture de l’aperçu…</p></div>${d.f === 'docx' || d.f === 'xlsx' ? `<p class="mut sm">Contenu du fichier. Les coupures de page peuvent différer dans ${d.f === 'docx' ? 'Word' : 'Excel'}.</p>` : ''}`, btn('garder', 'Télécharger', '', 'pri') + (d.part ? btn('partager', 'Partager', '', 'pri') : '') + (d.x ? btn('autrefmt', 'Changer de format') : '')]; },
   wa(d) { return ['WhatsApp : ' + E(ecole(d.e).nom), `<p class="mut">Le missionnaire remplit la fiche vierge dans WhatsApp. Vous collez ensuite sa réponse ici.</p><div class="acts" style="margin:14px 0">${btn('wacopy', 'Envoyer la fiche vierge vers…', 'data-v="1"')}</div><label class="f"><span>Coller la réponse reçue</span><textarea class="in" id="m-txt" data-m="txt" style="min-height:180px">${E(d.txt || '')}</textarea></label>${d.err ? `<p class="note neg" style="margin-top:10px">${E(d.err)}</p>` : ''}`, btn('waread', 'Remplir le CR', '', 'pri')]; },
   envoi(d) { return ['Envoyer vers…', `<label class="f"><span>Message (vous pouvez le modifier avant l’envoi)</span><textarea class="in" id="m-t2" data-m="t" style="min-height:250px">${E(d.t)}</textarea></label><label class="f" style="margin:12px 0"><span>Envoyer à un numéro précis (facultatif)</span><input class="in" id="m-num" data-m="num" inputmode="tel" list="nums" placeholder="07 00 00 00 00" value="${E(d.num)}"><datalist id="nums">${d.ms.filter(x => x.t).map(x => `<option value="${E(x.t)}">${E(x.n)}</option>`).join('')}</datalist></label><div id="liens">${liens()}</div>`, '']; },
   mdate(d) { return ['Date du CR de ' + lm(S.m), `<div class="grp">${fld('date', 'À rendre le', d.date, 'type="date"')}</div>`, btn('savedate', 'Enregistrer', '', 'pri')]; },
@@ -620,11 +621,18 @@ const M = {
 let opener;
 function showModal(keep) {
   const s = $('sheet'); if (!S.modal) { if (!s.hidden) { s.hidden = true; opener?.focus?.(); } return; }
-  const [t, b, f] = M[S.modal.k](S.modal.d), p = $('pn'), y = p.scrollTop; if (s.hidden) opener = document.activeElement;
+  const [t, b, f] = M[S.modal.k](S.modal.d), p = $('pn'), y = p.scrollTop; p.classList.toggle('apn', S.modal.k === 'apercu'); if (s.hidden) opener = document.activeElement;
   p.innerHTML = `<div class="ch"><h2 id="mt">${t}</h2><button type="button" class="x" data-a="close" aria-label="Fermer">×</button></div>${b}${f ? `<div class="acts" style="margin-top:16px">${f}</div>` : ''}`; p.setAttribute('aria-labelledby', 'mt'); s.hidden = false; if (keep) p.scrollTop = y; else p.focus();
 }
 const open = (k, d) => { S.modal = { k, d }; showModal(); };
 const close = () => { S.modal = null; showModal(); render(true); };
+
+/* tout fichier passe par ici : on le voit d'abord, puis on choisit de le télécharger ou de le partager */
+let FIC = null;
+function apercevoir(fic, x) {
+  FIC = { filename: fic.filename, data: fic.data }; const f = fic.filename.split('.').pop();
+  open('apercu', { n: fic.filename, f, x, part: !!dl?.peut?.(FIC) }); return Exports.apercu($('ap'), { f, data: fic.data, doc: fic.doc });
+}
 
 /* ---------- Actions ---------- */
 const idF = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -720,7 +728,10 @@ const bas = appliquer(d.e, S.m, r); toast(bas.length ? `CR rempli. ${bas.length}
     toast(bas.length ? `Enregistré, sauf ces totaux, inférieurs aux actions déjà notées : ${bas.join(', ')}.` : l.length > 1 ? `${l.length} CR enregistrés.` : 'CR enregistré. Vérifiez, puis terminez.'); if (l.length === 1) { S.v = 'fiche'; S.e = l[0].e; S.et = 6; location.hash = 'cr-' + l[0].e; } else render(true);
   },
   wabilan() { const b = bilan(); envoyer(`Bilan ${b.per}`, `*Bilan : ${b.per}*\n${S.ec ? ecole(S.ec).nom : S.dep ? DEP[S.dep][0] : 'Toutes les écoles'}\n\n` + (b.texte ? b.rows.map(r => r.filter(Boolean).join(' : ')).join('\n') : b.cols.filter(([k]) => b.tot[k] != null).map(([k, l]) => `${l} : ${fv(k, b.tot[k])}`).join('\n'))); },
-  export(d) { open('export', { ...d }); },
+  export(d) { open('export', { ...d }); }, autrefmt() { open('export', S.modal.d.x); },
+  agrandir(d, b) { const g = $('ap').classList.toggle('grand'); b.setAttribute('aria-pressed', g); b.textContent = g ? 'Réduire' : 'Agrandir'; },
+  async garder(d, b) { b.disabled = true; try { await dl.save(FIC); toast('Fichier téléchargé : ' + FIC.filename); } catch (e) { toast(e?.code === 'declined' ? 'Téléchargement annulé.' : 'Le téléchargement n’a pas pu se faire. Réessayez.'); } b.disabled = false; },
+  async partager() { try { await dl.partager(FIC); } catch (e) { if (e?.name !== 'AbortError') toast('Le partage direct n’est pas possible ici. Téléchargez le fichier, puis joignez-le à votre message.'); } },
   voir(d) { S.dep = d.d; S.ec = ''; S.grp = 'ecole'; location.hash = d.v; },
   mois(d) { S.m = d.m; subscribe(); render(true); },
   serann(d) { S.m = addM(S.m, 12 * +d.n); subscribe(); render(true); }, fiche(d) { S.m = d.m; location.hash = 'cr-' + d.e; },
@@ -730,8 +741,8 @@ const bas = appliquer(d.e, S.m, r); toast(bas.length ? `CR rempli. ${bas.length}
     const x = S.modal.d, st = t => { if ($('xst')) $('xst').textContent = t; }, doc = x.k === 'mois' ? docMois(x.d) : x.k === 'fiche' ? { fichier: `CR_${slug(ecole(x.e).nom)}_${S.m}`, parties: [{ nom: ecole(x.e).nom, blocs: ficheBlocs(x.e, S.m) }] } : x.k === 'pres' ? docPres() : x.k === 'global' ? docGlobal() : x.k === 'base' ? docBase() : x.k === 'ados' ? docAdos(x.id) : x.k === 'freres' ? docFreres(x.e) : x.k === 'stats' ? docStats() : docBilan();
     if (!dl) return st('Le téléchargement n’est pas disponible ici. Ouvrez l’application dans claude.ai.');
     document.querySelectorAll('.fmt button').forEach(b => b.disabled = true); st('Préparation du fichier…');
-    try { const data = await Exports[d.f](doc); await dl.save({ filename: `${doc.fichier}.${d.f}`, data }); toast('Fichier prêt : ' + doc.fichier + '.' + d.f); close(); }
-    catch (e) { st(e?.code === 'declined' ? 'Téléchargement annulé.' : 'Le fichier n’a pas pu être créé. Vérifiez la connexion, puis réessayez.'); }
+    try { const data = await Exports[d.f](doc); if (S.modal?.d === x) return void apercevoir({ filename: `${doc.fichier}.${d.f}`, data, doc }, x); }
+    catch { st('Le fichier n’a pas pu être créé. Vérifiez la connexion, puis réessayez.'); }
     document.querySelectorAll('.fmt button').forEach(b => b.disabled = false);
   }
 };
@@ -813,7 +824,7 @@ async function start(st) {
   if (!db) { clearTimeout(t); msg = 'Connectez-vous à Claude pour ouvrir les comptes rendus.'; return render(true); }
   subscribe();
 }
-if (window.CR_EXT) { V.utilisateurs = () => CR_EXT.page(); Object.assign(A, CR_EXT.actions); Object.assign(M, CR_EXT.fenetres); window.CR = { E, head, btn, fld, open, close, showModal, toast, render, put, envoyer, isReady, modal: () => S.modal?.d, sync,
+if (window.CR_EXT) { V.utilisateurs = () => CR_EXT.page(); Object.assign(A, CR_EXT.actions); Object.assign(M, CR_EXT.fenetres); window.CR = { E, head, btn, fld, open, close, showModal, toast, render, put, envoyer, apercevoir, isReady, modal: () => S.modal?.d, sync,
   /* rien en cours : ni fenêtre ouverte, ni saisie, ni enregistrement */
   fini: () => !Object.keys(pend).length && !Object.values(busy).some(x => x.run), libre: () => !S.modal && CR.fini() && !($('app').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')), repere: () => ({ m: S.m, pd: S.pd, per: S.per }) }; }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S })); hot?.ready ? hot.ready(start) : start(hot?.data);
