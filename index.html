@@ -75,6 +75,11 @@ h2{font-size:21px;margin-bottom:10px!important}.sec{margin-bottom:28px}
 .hb{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 56px;gap:10px;align-items:center;margin:7px 0}.hb i{display:block;height:20px;border-radius:4px;background:var(--c,var(--conq));min-width:2px}.hb b{text-align:right}
 .sheet{position:fixed;inset:0;z-index:20;background:#080e1a99;display:flex;align-items:center;justify-content:center;padding:12px}.sheet[hidden]{display:none}.pn{background:var(--bg);width:min(640px,100%);max-height:calc(100svh - 24px);overflow:auto;border-radius:16px;padding:20px}.pn .grp{grid-template-columns:1fr 1fr}.pn .w{grid-column:1/-1}.x{width:44px;height:44px;border:0;background:var(--bg2);border-radius:50%;font-size:22px}
 .fmt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fmt .btn{min-height:84px;font-size:18px}
+.pn.apn{width:min(1000px,100%);height:calc(100svh - 24px);display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:16px}.apn>*{flex:none}.apn>.acts{margin-top:0!important}.apn>.ch{margin:0}.aph{display:flex;align-items:center;justify-content:space-between;gap:10px}.aph b{overflow-wrap:anywhere}.aph .btn{flex:none}
+.apn>.ap{flex:1 1 0;min-height:0;overflow:auto;background:light-dark(#d9d8d4,#050b1a);border-radius:10px;padding:10px;container-type:inline-size}.apg{display:block;width:100%;background:#fff;color:#141414;margin:0 0 12px;box-shadow:0 2px 8px #0004}.grand .apg{width:220%}
+.apt{color-scheme:light;padding:4em;font:16px/1.35 Calibri,Carlito,"Source Sans 3",sans-serif;font-size:calc(100cqw/50)}.apt.pay{font-size:calc(100cqw/70)}.grand .apt{font-size:calc(220cqw/50)}.grand .apt.pay{font-size:calc(220cqw/70)}.apt h3{font-family:inherit;font-weight:700;font-size:1.35em;text-align:center;text-decoration:underline;margin:0 0 .6em;letter-spacing:0}.apt h4{font-size:1.1em;margin:1em 0 .4em}.apt p{white-space:pre-line;margin:0 0 .4em}.apt ul{margin:0 0 .5em;padding-left:1.5em}.apt .apf{color:#1f7446;font-weight:700;border-bottom:2px solid #1f7446;margin-bottom:1em}
+.apt table{margin:0 0 .8em;font-size:.95em}.apt table.pe{font-size:.8em}.apt th,.apt td,.apt td:first-child,.apt th:first-child{min-width:0;border:1px solid #a9a7a0;padding:.25em .4em;text-align:center;font-size:1em;color:inherit;white-space:pre-line;overflow-wrap:break-word;vertical-align:middle}.apt th{background:#efebdd;font-weight:700}.apt td:first-child,.apt .ga td{text-align:left}.apt .to tr:last-child td{font-weight:700}
+@media(max-width:640px){.sheet:has(.apn){padding:0}.pn.apn{height:100svh;max-height:none;border-radius:0;padding:12px}.apn>.acts .btn{flex:1 1 40%}}
 .env{display:grid;gap:8px}.env .btn{text-align:center}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#14233d;color:#fff;border:1px solid #ffffff40;padding:12px 18px;border-radius:10px;z-index:60;max-width:92vw}.toast:empty{display:none}
 @media(max-width:700px){.info,.grp.j{grid-template-columns:1fr 1fr}.crr{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);padding-bottom:12px}.crr .f:first-child{grid-column:1/-1}.pr{grid-template-columns:minmax(0,1fr) 92px}.pr>:last-child{display:none}}
@@ -140,7 +145,7 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyCN42DqDDSvmG1FXSxzuVyeQr0UmrfhTV8","authDomain":"cr-grandes-ecoles.firebaseapp.com","projectId":"cr-grandes-ecoles","storageBucket":"cr-grandes-ecoles.firebasestorage.app","messagingSenderId":"1081796643315","appId":"1:1081796643315:web:c859c22d3676be87882a86"};
-  const VERSION = '7b8e2b26156e';
+  const VERSION = '95b81a1bc696';
   /* responsables principaux : leur compte se crée seul à la première connexion */
   const ADMINS = [{"mail": "gbangbo.konan@hydragecinternational.com", "nom": "KONAN Gbangbo Rémis"}, {"mail": "luctresor2@gmail.com", "nom": "N'DRI KOFFI LUC Trésor"}], admin = m => ADMINS.find(a => a.mail === m);
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -307,15 +312,24 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
 
   /* ---------- Fichiers : on peut enregistrer ou partager directement ---------- */
   const MIME = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', json: 'application/json' };
-  let fic = null;
-  const garder = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(fic); a.download = fic.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-  const downloads = { async save({ filename, data }) { fic = new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' }); let part = false; try { part = !!navigator.canShare?.({ files: [fic] }); } catch { /* pas de partage */ } if (part) setTimeout(() => CR.open('fichier', { n: filename }), 60); else garder(); return { status: 'saved' }; } };
+  const fichier = ({ filename, data }) => new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' });
+  const downloads = {
+    peut(f) { try { return !!navigator.canShare?.({ files: [fichier(f)] }); } catch { return false; } },
+    partager: f => navigator.share({ files: [fichier(f)], title: f.filename }),
+    async save(f) { const a = document.createElement('a'); a.href = URL.createObjectURL(fichier(f)); a.download = f.filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return { status: 'saved' }; }
+  };
   window.claude = { use: n => ready.then(() => n === 'db' ? db : n === 'downloads' ? downloads : null) };
 
   /* ---------- Utilisateurs ---------- */
   const resp = () => me?.role === 'responsable';
   const provisoire = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', a = crypto.getRandomValues(new Uint32Array(8)); return [...a].map(x => c[x % c.length]).join(''); };
   const COLS = ['ecoles', 'mois', 'rapports', 'actions', 'presences'];
+  /* aperçu lisible de la sauvegarde : ce qu'elle contient, école par école */
+  const resume = o => {
+    const vus = c => Object.values(o[c]).filter(x => !x.supprime), n = c => vus(c).length, cr = e => vus('rapports').filter(r => r.ecole === e).length;
+    return { parties: [{ nom: 'Sauvegarde', blocs: [{ t: 'titre', x: 'SAUVEGARDE DU ' + new Date(o.date).toLocaleDateString('fr-FR') }, { t: 'table', tete: ['Contenu', 'Nombre'], lignes: [['Écoles', n('ecoles')], ['CR mensuels', n('rapports')], ['Actions et réunions notées', n('actions')], ['Relevés de présences', n('presences')], ['Mois avec réglages ou sous-chambre', n('mois')]] },
+      { t: 'h', x: 'Détail par école' }, { t: 'table', tete: ['École', 'Missionnaires', 'Frères inscrits', 'CR mensuels'], lignes: Object.entries(o.ecoles).filter(([, x]) => !x.supprime).sort((a, b) => String(a[1].nom).localeCompare(b[1].nom, 'fr')).map(([i, x]) => [x.nom, (x.missionnaires || []).length, Object.values(x.freres || {}).filter(Boolean).length, cr(i)]) }] }] };
+  };
   window.CR_EXT = {
     etat, reprise,
     nav: l => resp() ? l('utilisateurs', 'Utilisateurs') : '',
@@ -324,15 +338,14 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
       const { head, btn } = CR;
       return head('Utilisateurs', 'Chaque personne a son propre accès.', btn('xnew', 'Ajouter une personne', '', 'pri')) +
         membres.slice().sort((a, b) => String(a.nom).localeCompare(b.nom, 'fr')).map(m => `<button type="button" class="row" data-a="xmod" data-u="${E(m.uid)}"><span><b>${E(m.nom)}</b><small>${E(lisible(m.mail))}</small></span><span class="sm">${RC[m.role] || ''}</span><span class="chip ${m.actif === false ? 'r' : m.mustChange ? 'e' : 't'}">${m.actif === false ? 'Désactivé' : m.mustChange ? 'Pas encore connecté' : 'Actif'}</span></button>`).join('') +
-        `<section class="sec" style="margin-top:34px"><h2>Sauvegarde</h2><p class="mut">Gardez une copie de toutes les données, ou reprenez celles d’un fichier.</p><div class="acts" style="margin-top:10px">${btn('xexp', 'Télécharger une copie')}<label class="btn">Reprendre un fichier<input type="file" accept=".json,application/json" id="ximp" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></section>`;
+        `<section class="sec" style="margin-top:34px"><h2>Sauvegarde</h2><p class="mut">Gardez une copie de toutes les données, ou reprenez celles d’un fichier.</p><div class="acts" style="margin-top:10px">${btn('xexp', 'Voir et télécharger une copie')}<label class="btn">Reprendre un fichier<input type="file" accept=".json,application/json" id="ximp" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></section>`;
     },
     fenetres: {
-      fichier: d => ['Votre fichier est prêt', `<p style="overflow-wrap:anywhere"><b>${E(d.n)}</b></p><div class="env" style="margin-top:14px">${CR.btn('xpart', 'Partager (WhatsApp, e-mail…)', '', 'pri')}${CR.btn('xgard', 'Enregistrer sur cet appareil')}</div>`, ''],
       xnew: d => ['Ajouter une personne', `<div class="grp">${CR.fld('nom', 'Nom et prénoms', d.nom, 'wide')}${CR.fld('mail', 'Téléphone ou e-mail', d.mail, 'wide')}<label class="f w"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`, CR.btn('xadd', 'Créer l’accès', '', 'pri')],
       xmod: d => [E(d.nom), `<p class="mut">${E(lisible(d.mail))}</p><label class="f" style="margin-top:12px"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role" ${d.uid === me.uid ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, d.uid === me.uid ? '' : CR.btn('xsave', 'Enregistrer', '', 'pri') + CR.btn('xactif', d.actif === false ? 'Réactiver l’accès' : 'Désactiver l’accès', '', 'dan')]
     },
     actions: {
-      xout: () => sortir(), xpart: () => navigator.share({ files: [fic], title: fic.name }).catch(() => {}), xgard: () => garder(),
+      xout: () => sortir(),
       xnew: () => CR.open('xnew', { nom: '', mail: '', role: 'missionnaire' }), xmod: d => CR.open('xmod', { ...membres.find(m => m.uid === d.u) }),
       async xadd(_, b) {
         const d = CR.modal(), mail = ident(d.mail), nom = (d.nom || '').trim(); if (!nom) return toast('Écrivez le nom.'); if (!mail) return toast('Écrivez un numéro de téléphone ou un e-mail valable.');
@@ -348,7 +361,7 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
       },
       async xsave() { const d = CR.modal(); try { await fs.doc('membres/' + d.uid).set({ role: d.role }, { merge: true }); toast('Enregistré.'); CR.close(); } catch { toast('Modification refusée.'); } },
       async xactif() { const d = CR.modal(); try { await fs.doc('membres/' + d.uid).set({ actif: d.actif === false }, { merge: true }); CR.close(); } catch { toast('Modification refusée.'); } },
-      async xexp() { const o = { format: 'cr-grandes-ecoles-1', date: new Date().toISOString() }; try { for (const c of COLS) o[c] = Object.fromEntries((await fs.collection(c).get()).docs.map(x => [x.id, x.data()])); await downloads.save({ filename: `CR_Lycee-College_sauvegarde_${new Date().toLocaleDateString('fr-CA')}.json`, data: JSON.stringify(o) }); } catch { toast('Copie impossible pour le moment.'); } }
+      async xexp() { const o = { format: 'cr-grandes-ecoles-1', date: new Date().toISOString() }; try { for (const c of COLS) o[c] = Object.fromEntries((await fs.collection(c).get()).docs.map(x => [x.id, x.data()])); CR.apercevoir({ filename: `CR_Grandes-Ecoles_sauvegarde_${new Date().toLocaleDateString('fr-CA')}.json`, data: JSON.stringify(o), doc: resume(o) }); } catch { toast('Copie impossible pour le moment.'); } }
     }
   };
   document.addEventListener('change', async ev => {
@@ -387,7 +400,8 @@ const Exports = (() => {
   const CDN = {
     docx: ['https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js'],
     pdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'],
-    xlsx: ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js']
+    xlsx: ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'],
+    vue: ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']
   };
   const loaded = {};
   const load = src => loaded[src] ||= new Promise((ok, ko) => {
@@ -491,7 +505,45 @@ const Exports = (() => {
     }
     return new Blob([await wb.xlsx.writeBuffer()]);
   }
-  return { docx, pdf, xlsx };
+  /* ---------- Aperçu à l'écran, avant de télécharger ou de partager ---------- */
+  const el = (n, c, x) => { const e = document.createElement(n); if (c) e.className = c; if (x !== undefined) e.textContent = txt(x); return e; };
+  /* PDF : les vraies pages du fichier ; seules les pages proches de l'écran sont dessinées, pour ménager les téléphones */
+  async function vuePdf(box, data) {
+    for (const s of CDN.vue) await load(s);
+    const L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = CDN.vue[0].replace('pdf.min', 'pdf.worker.min');
+    const tache = L.getDocument({ data: await data.arrayBuffer(), isEvalSupported: false }), f = await tache.promise, pages = [];
+    for (let i = 1; i <= f.numPages; i++) { const p = await f.getPage(i), v = p.getViewport({ scale: 1 }), c = el('canvas', 'apg'); c.width = c.height = 0; c.style.aspectRatio = v.width + '/' + v.height; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Page ${i} sur ${f.numPages}`); c.page = p; pages.push(c); }
+    if (!box.isConnected) return tache.destroy();
+    box.replaceChildren(...pages);
+    const oeil = new IntersectionObserver(l => {
+      if (!box.isConnected) { oeil.disconnect(); tache.destroy(); return; }
+      for (const { target: c, isIntersecting: vu } of l) {
+        if (vu && !c.dessin) { const v = c.page.getViewport({ scale: 1500 / c.page.getViewport({ scale: 1 }).width }); c.width = v.width; c.height = v.height; c.dessin = c.page.render({ canvasContext: c.getContext('2d'), viewport: v }); c.dessin.promise.catch(() => {}); }
+        else if (!vu && c.dessin) { c.dessin.cancel(); c.dessin = null; c.width = c.height = 0; }
+      }
+    }, { root: box, rootMargin: '600px' });
+    pages.forEach(c => oeil.observe(c));
+  }
+  /* Word, Excel et sauvegarde : le même contenu que le fichier, partie par partie */
+  function vueDoc(box, d, f) {
+    box.replaceChildren(...d.parties.map(p => {
+      const g = el('section', 'apg apt' + (d.paysage || p.paysage ? ' pay' : '')); if (f === 'xlsx') g.append(el('p', 'apf', 'Feuille : ' + txt(p.nom)));
+      for (const b of p.blocs) {
+        if (b.t === 'liste') { const u = el('ul'); b.x.forEach(l => u.append(el('li', '', l))); g.append(u); }
+        else if (b.t === 'table') {
+          const t = el('table', (b.gauche ? 'ga' : '') + (b.total ? ' to' : '') + (b.tete.length > 8 ? ' pe' : '')), h = el('thead'), c = el('tbody'), r = (l, n) => { const x = el('tr'); l.forEach(v => x.append(el(n, '', v))); return x; };
+          if (b.larg) { const q = el('colgroup'); b.larg.forEach(w => { const k = el('col'); k.style.width = w + '%'; q.append(k); }); t.append(q); }
+          h.append(r(b.tete, 'th')); c.append(...b.lignes.map(l => r(l, 'td'))); t.append(h, c); g.append(t);
+        } else g.append(el(b.t === 'titre' ? 'h3' : b.t === 'h' ? 'h4' : 'p', '', b.x));
+      }
+      return g;
+    }));
+  }
+  async function apercu(box, { f, data, doc }) {
+    if (f === 'pdf') try { return await vuePdf(box, data); } catch { /* lecteur PDF non chargé : on montre le contenu */ }
+    if (box.isConnected) vueDoc(box, doc, f);
+  }
+  return { docx, pdf, xlsx, apercu };
 })();
 </script>
 <script>{
@@ -1108,6 +1160,7 @@ const M = {
     <h3>Dirigeant principal (étudiant)</h3><div class="grp" style="margin-top:8px">${fld('dir.nom', 'Nom et prénoms', d.dir?.nom, 'wide')}${fld('dir.classe', 'Classe', d.dir?.classe)}${fld('dir.contact', 'Contact', d.dir?.contact, 'inputmode="tel"')}</div>${d.sure ? '<p class="note">L’école disparaîtra des listes. Ses anciens CR restent dans les bilans et vous pourrez la rétablir.</p>' : ''}`, btn('saveecole', 'Enregistrer l’école', '', 'pri') + (d.id && d.suivi ? btn('nesuit', 'Ne plus demander de CR') : '') + (d.id ? btn('delecole', d.sure ? 'Confirmer la suppression' : 'Supprimer l’école', '', 'dan') : '')];
   },
   export(d) { return ['Choisir le format', `<p style="margin-bottom:14px">${E({ mois: `Rapport de ${lm(S.m)} : synthèse, puis une fiche par école${d.d ? ' (' + DEP[d.d][0] + ')' : ''}.`, fiche: `Fiche de ${d.e && ecole(d.e).nom}, ${lm(S.m)}.`, pres: `Présences de ${lm(S.pd.slice(0, 7))}.`, global: 'CR global : le total de toutes les écoles, la sous-chambre de prière et le détail par école.', ados: d.id ? `CR de la réunion N° ${D.actions[d.id]?.num}.` : `Réunions avec DT : ${perA().x}. Moyennes par catégorie et détail des réunions.`, freres: d.e ? `Liste des frères de ${ecole(d.e).nom}.` : 'Les listes de toutes les écoles : une page ou une feuille par école.', base: 'Toutes les écoles, avec missionnaires, dirigeant principal et quartier.', stats: 'Les tableaux statistiques affichés. Les graphiques restent dans l’application.', bilan: 'Le bilan affiché, avec vos filtres et votre tri.' }[d.k])}</p><div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, l]) => btn('doexport', l, `data-f="${f}"`)).join('')}</div><p class="mut" id="xst" style="margin-top:12px" role="status"></p>`, '']; },
+  apercu(d) { return ['Aperçu du fichier', `<div class="aph"><b>${E(d.n)}</b><button type="button" class="btn" data-a="agrandir" aria-pressed="false">Agrandir</button></div><div class="ap" id="ap" tabindex="0" aria-label="Contenu du fichier"><p class="mut">Ouverture de l’aperçu…</p></div>${d.f === 'docx' || d.f === 'xlsx' ? `<p class="mut sm">Contenu du fichier. Les coupures de page peuvent différer dans ${d.f === 'docx' ? 'Word' : 'Excel'}.</p>` : ''}`, btn('garder', 'Télécharger', '', 'pri') + (d.part ? btn('partager', 'Partager', '', 'pri') : '') + (d.x ? btn('autrefmt', 'Changer de format') : '')]; },
   wa(d) { return ['WhatsApp : ' + E(ecole(d.e).nom), `<p class="mut">Le missionnaire remplit la fiche vierge dans WhatsApp. Vous collez ensuite sa réponse ici.</p><div class="acts" style="margin:14px 0">${btn('wacopy', 'Envoyer la fiche vierge vers…', 'data-v="1"')}</div><label class="f"><span>Coller la réponse reçue</span><textarea class="in" id="m-txt" data-m="txt" style="min-height:180px">${E(d.txt || '')}</textarea></label>${d.err ? `<p class="note neg" style="margin-top:10px">${E(d.err)}</p>` : ''}`, btn('waread', 'Remplir le CR', '', 'pri')]; },
   envoi(d) { return ['Envoyer vers…', `<label class="f"><span>Message (vous pouvez le modifier avant l’envoi)</span><textarea class="in" id="m-t2" data-m="t" style="min-height:250px">${E(d.t)}</textarea></label><label class="f" style="margin:12px 0"><span>Envoyer à un numéro précis (facultatif)</span><input class="in" id="m-num" data-m="num" inputmode="tel" list="nums" placeholder="07 00 00 00 00" value="${E(d.num)}"><datalist id="nums">${d.ms.filter(x => x.t).map(x => `<option value="${E(x.t)}">${E(x.n)}</option>`).join('')}</datalist></label><div id="liens">${liens()}</div>`, '']; },
   mdate(d) { return ['Date du CR de ' + lm(S.m), `<div class="grp">${fld('date', 'À rendre le', d.date, 'type="date"')}</div>`, btn('savedate', 'Enregistrer', '', 'pri')]; },
@@ -1116,11 +1169,18 @@ const M = {
 let opener;
 function showModal(keep) {
   const s = $('sheet'); if (!S.modal) { if (!s.hidden) { s.hidden = true; opener?.focus?.(); } return; }
-  const [t, b, f] = M[S.modal.k](S.modal.d), p = $('pn'), y = p.scrollTop; if (s.hidden) opener = document.activeElement;
+  const [t, b, f] = M[S.modal.k](S.modal.d), p = $('pn'), y = p.scrollTop; p.classList.toggle('apn', S.modal.k === 'apercu'); if (s.hidden) opener = document.activeElement;
   p.innerHTML = `<div class="ch"><h2 id="mt">${t}</h2><button type="button" class="x" data-a="close" aria-label="Fermer">×</button></div>${b}${f ? `<div class="acts" style="margin-top:16px">${f}</div>` : ''}`; p.setAttribute('aria-labelledby', 'mt'); s.hidden = false; if (keep) p.scrollTop = y; else p.focus();
 }
 const open = (k, d) => { S.modal = { k, d }; showModal(); };
 const close = () => { S.modal = null; showModal(); render(true); };
+
+/* tout fichier passe par ici : on le voit d'abord, puis on choisit de le télécharger ou de le partager */
+let FIC = null;
+function apercevoir(fic, x) {
+  FIC = { filename: fic.filename, data: fic.data }; const f = fic.filename.split('.').pop();
+  open('apercu', { n: fic.filename, f, x, part: !!dl?.peut?.(FIC) }); return Exports.apercu($('ap'), { f, data: fic.data, doc: fic.doc });
+}
 
 /* ---------- Actions ---------- */
 const idF = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1216,7 +1276,10 @@ const bas = appliquer(d.e, S.m, r); toast(bas.length ? `CR rempli. ${bas.length}
     toast(bas.length ? `Enregistré, sauf ces totaux, inférieurs aux actions déjà notées : ${bas.join(', ')}.` : l.length > 1 ? `${l.length} CR enregistrés.` : 'CR enregistré. Vérifiez, puis terminez.'); if (l.length === 1) { S.v = 'fiche'; S.e = l[0].e; S.et = 6; location.hash = 'cr-' + l[0].e; } else render(true);
   },
   wabilan() { const b = bilan(); envoyer(`Bilan ${b.per}`, `*Bilan : ${b.per}*\n${S.ec ? ecole(S.ec).nom : S.dep ? DEP[S.dep][0] : 'Toutes les écoles'}\n\n` + (b.texte ? b.rows.map(r => r.filter(Boolean).join(' : ')).join('\n') : b.cols.filter(([k]) => b.tot[k] != null).map(([k, l]) => `${l} : ${fv(k, b.tot[k])}`).join('\n'))); },
-  export(d) { open('export', { ...d }); },
+  export(d) { open('export', { ...d }); }, autrefmt() { open('export', S.modal.d.x); },
+  agrandir(d, b) { const g = $('ap').classList.toggle('grand'); b.setAttribute('aria-pressed', g); b.textContent = g ? 'Réduire' : 'Agrandir'; },
+  async garder(d, b) { b.disabled = true; try { await dl.save(FIC); toast('Fichier téléchargé : ' + FIC.filename); } catch (e) { toast(e?.code === 'declined' ? 'Téléchargement annulé.' : 'Le téléchargement n’a pas pu se faire. Réessayez.'); } b.disabled = false; },
+  async partager() { try { await dl.partager(FIC); } catch (e) { if (e?.name !== 'AbortError') toast('Le partage direct n’est pas possible ici. Téléchargez le fichier, puis joignez-le à votre message.'); } },
   voir(d) { S.dep = d.d; S.ec = ''; S.grp = 'ecole'; location.hash = d.v; },
   mois(d) { S.m = d.m; subscribe(); render(true); },
   serann(d) { S.m = addM(S.m, 12 * +d.n); subscribe(); render(true); }, fiche(d) { S.m = d.m; location.hash = 'cr-' + d.e; },
@@ -1226,8 +1289,8 @@ const bas = appliquer(d.e, S.m, r); toast(bas.length ? `CR rempli. ${bas.length}
     const x = S.modal.d, st = t => { if ($('xst')) $('xst').textContent = t; }, doc = x.k === 'mois' ? docMois(x.d) : x.k === 'fiche' ? { fichier: `CR_${slug(ecole(x.e).nom)}_${S.m}`, parties: [{ nom: ecole(x.e).nom, blocs: ficheBlocs(x.e, S.m) }] } : x.k === 'pres' ? docPres() : x.k === 'global' ? docGlobal() : x.k === 'base' ? docBase() : x.k === 'ados' ? docAdos(x.id) : x.k === 'freres' ? docFreres(x.e) : x.k === 'stats' ? docStats() : docBilan();
     if (!dl) return st('Le téléchargement n’est pas disponible ici. Ouvrez l’application dans claude.ai.');
     document.querySelectorAll('.fmt button').forEach(b => b.disabled = true); st('Préparation du fichier…');
-    try { const data = await Exports[d.f](doc); await dl.save({ filename: `${doc.fichier}.${d.f}`, data }); toast('Fichier prêt : ' + doc.fichier + '.' + d.f); close(); }
-    catch (e) { st(e?.code === 'declined' ? 'Téléchargement annulé.' : 'Le fichier n’a pas pu être créé. Vérifiez la connexion, puis réessayez.'); }
+    try { const data = await Exports[d.f](doc); if (S.modal?.d === x) return void apercevoir({ filename: `${doc.fichier}.${d.f}`, data, doc }, x); }
+    catch { st('Le fichier n’a pas pu être créé. Vérifiez la connexion, puis réessayez.'); }
     document.querySelectorAll('.fmt button').forEach(b => b.disabled = false);
   }
 };
@@ -1309,7 +1372,7 @@ async function start(st) {
   if (!db) { clearTimeout(t); msg = 'Connectez-vous à Claude pour ouvrir les comptes rendus.'; return render(true); }
   subscribe();
 }
-if (window.CR_EXT) { V.utilisateurs = () => CR_EXT.page(); Object.assign(A, CR_EXT.actions); Object.assign(M, CR_EXT.fenetres); window.CR = { E, head, btn, fld, open, close, showModal, toast, render, put, envoyer, isReady, modal: () => S.modal?.d, sync,
+if (window.CR_EXT) { V.utilisateurs = () => CR_EXT.page(); Object.assign(A, CR_EXT.actions); Object.assign(M, CR_EXT.fenetres); window.CR = { E, head, btn, fld, open, close, showModal, toast, render, put, envoyer, apercevoir, isReady, modal: () => S.modal?.d, sync,
   /* rien en cours : ni fenêtre ouverte, ni saisie, ni enregistrement */
   fini: () => !Object.keys(pend).length && !Object.values(busy).some(x => x.run), libre: () => !S.modal && CR.fini() && !($('app').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')), repere: () => ({ m: S.m, pd: S.pd, per: S.per }) }; }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S })); hot?.ready ? hot.ready(start) : start(hot?.data);

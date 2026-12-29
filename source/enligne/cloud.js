@@ -170,15 +170,24 @@
 
   /* ---------- Fichiers : on peut enregistrer ou partager directement ---------- */
   const MIME = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', json: 'application/json' };
-  let fic = null;
-  const garder = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(fic); a.download = fic.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-  const downloads = { async save({ filename, data }) { fic = new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' }); let part = false; try { part = !!navigator.canShare?.({ files: [fic] }); } catch { /* pas de partage */ } if (part) setTimeout(() => CR.open('fichier', { n: filename }), 60); else garder(); return { status: 'saved' }; } };
+  const fichier = ({ filename, data }) => new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' });
+  const downloads = {
+    peut(f) { try { return !!navigator.canShare?.({ files: [fichier(f)] }); } catch { return false; } },
+    partager: f => navigator.share({ files: [fichier(f)], title: f.filename }),
+    async save(f) { const a = document.createElement('a'); a.href = URL.createObjectURL(fichier(f)); a.download = f.filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return { status: 'saved' }; }
+  };
   window.claude = { use: n => ready.then(() => n === 'db' ? db : n === 'downloads' ? downloads : null) };
 
   /* ---------- Utilisateurs ---------- */
   const resp = () => me?.role === 'responsable';
   const provisoire = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', a = crypto.getRandomValues(new Uint32Array(8)); return [...a].map(x => c[x % c.length]).join(''); };
   const COLS = ['ecoles', 'mois', 'rapports', 'actions', 'presences'];
+  /* aperçu lisible de la sauvegarde : ce qu'elle contient, école par école */
+  const resume = o => {
+    const vus = c => Object.values(o[c]).filter(x => !x.supprime), n = c => vus(c).length, cr = e => vus('rapports').filter(r => r.ecole === e).length;
+    return { parties: [{ nom: 'Sauvegarde', blocs: [{ t: 'titre', x: 'SAUVEGARDE DU ' + new Date(o.date).toLocaleDateString('fr-FR') }, { t: 'table', tete: ['Contenu', 'Nombre'], lignes: [['Écoles', n('ecoles')], ['CR mensuels', n('rapports')], ['Actions et réunions notées', n('actions')], ['Relevés de présences', n('presences')], ['Mois avec réglages ou sous-chambre', n('mois')]] },
+      { t: 'h', x: 'Détail par école' }, { t: 'table', tete: ['École', 'Missionnaires', 'Frères inscrits', 'CR mensuels'], lignes: Object.entries(o.ecoles).filter(([, x]) => !x.supprime).sort((a, b) => String(a[1].nom).localeCompare(b[1].nom, 'fr')).map(([i, x]) => [x.nom, (x.missionnaires || []).length, Object.values(x.freres || {}).filter(Boolean).length, cr(i)]) }] }] };
+  };
   window.CR_EXT = {
     etat, reprise,
     nav: l => resp() ? l('utilisateurs', 'Utilisateurs') : '',
@@ -187,15 +196,14 @@
       const { head, btn } = CR;
       return head('Utilisateurs', 'Chaque personne a son propre accès.', btn('xnew', 'Ajouter une personne', '', 'pri')) +
         membres.slice().sort((a, b) => String(a.nom).localeCompare(b.nom, 'fr')).map(m => `<button type="button" class="row" data-a="xmod" data-u="${E(m.uid)}"><span><b>${E(m.nom)}</b><small>${E(lisible(m.mail))}</small></span><span class="sm">${RC[m.role] || ''}</span><span class="chip ${m.actif === false ? 'r' : m.mustChange ? 'e' : 't'}">${m.actif === false ? 'Désactivé' : m.mustChange ? 'Pas encore connecté' : 'Actif'}</span></button>`).join('') +
-        `<section class="sec" style="margin-top:34px"><h2>Sauvegarde</h2><p class="mut">Gardez une copie de toutes les données, ou reprenez celles d’un fichier.</p><div class="acts" style="margin-top:10px">${btn('xexp', 'Télécharger une copie')}<label class="btn">Reprendre un fichier<input type="file" accept=".json,application/json" id="ximp" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></section>`;
+        `<section class="sec" style="margin-top:34px"><h2>Sauvegarde</h2><p class="mut">Gardez une copie de toutes les données, ou reprenez celles d’un fichier.</p><div class="acts" style="margin-top:10px">${btn('xexp', 'Voir et télécharger une copie')}<label class="btn">Reprendre un fichier<input type="file" accept=".json,application/json" id="ximp" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></section>`;
     },
     fenetres: {
-      fichier: d => ['Votre fichier est prêt', `<p style="overflow-wrap:anywhere"><b>${E(d.n)}</b></p><div class="env" style="margin-top:14px">${CR.btn('xpart', 'Partager (WhatsApp, e-mail…)', '', 'pri')}${CR.btn('xgard', 'Enregistrer sur cet appareil')}</div>`, ''],
       xnew: d => ['Ajouter une personne', `<div class="grp">${CR.fld('nom', 'Nom et prénoms', d.nom, 'wide')}${CR.fld('mail', 'Téléphone ou e-mail', d.mail, 'wide')}<label class="f w"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`, CR.btn('xadd', 'Créer l’accès', '', 'pri')],
       xmod: d => [E(d.nom), `<p class="mut">${E(lisible(d.mail))}</p><label class="f" style="margin-top:12px"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role" ${d.uid === me.uid ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, d.uid === me.uid ? '' : CR.btn('xsave', 'Enregistrer', '', 'pri') + CR.btn('xactif', d.actif === false ? 'Réactiver l’accès' : 'Désactiver l’accès', '', 'dan')]
     },
     actions: {
-      xout: () => sortir(), xpart: () => navigator.share({ files: [fic], title: fic.name }).catch(() => {}), xgard: () => garder(),
+      xout: () => sortir(),
       xnew: () => CR.open('xnew', { nom: '', mail: '', role: 'missionnaire' }), xmod: d => CR.open('xmod', { ...membres.find(m => m.uid === d.u) }),
       async xadd(_, b) {
         const d = CR.modal(), mail = ident(d.mail), nom = (d.nom || '').trim(); if (!nom) return toast('Écrivez le nom.'); if (!mail) return toast('Écrivez un numéro de téléphone ou un e-mail valable.');
@@ -211,7 +219,7 @@
       },
       async xsave() { const d = CR.modal(); try { await fs.doc('membres/' + d.uid).set({ role: d.role }, { merge: true }); toast('Enregistré.'); CR.close(); } catch { toast('Modification refusée.'); } },
       async xactif() { const d = CR.modal(); try { await fs.doc('membres/' + d.uid).set({ actif: d.actif === false }, { merge: true }); CR.close(); } catch { toast('Modification refusée.'); } },
-      async xexp() { const o = { format: 'cr-grandes-ecoles-1', date: new Date().toISOString() }; try { for (const c of COLS) o[c] = Object.fromEntries((await fs.collection(c).get()).docs.map(x => [x.id, x.data()])); await downloads.save({ filename: `CR_Lycee-College_sauvegarde_${new Date().toLocaleDateString('fr-CA')}.json`, data: JSON.stringify(o) }); } catch { toast('Copie impossible pour le moment.'); } }
+      async xexp() { const o = { format: 'cr-grandes-ecoles-1', date: new Date().toISOString() }; try { for (const c of COLS) o[c] = Object.fromEntries((await fs.collection(c).get()).docs.map(x => [x.id, x.data()])); CR.apercevoir({ filename: `CR_Grandes-Ecoles_sauvegarde_${new Date().toLocaleDateString('fr-CA')}.json`, data: JSON.stringify(o), doc: resume(o) }); } catch { toast('Copie impossible pour le moment.'); } }
     }
   };
   document.addEventListener('change', async ev => {
